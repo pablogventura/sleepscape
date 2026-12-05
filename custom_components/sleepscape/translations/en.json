@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SleepScape",
+        "description": "Admin address of the machine that mixes the audio.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token": "Admin token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "SleepScape did not answer on that address."
+    },
+    "abort": {
+      "already_configured": "That server is already configured."
+    }
+  },
+  "services": {
+    "play": {"name": "Play", "description": "Start a room."},
+    "stop": {"name": "Stop", "description": "Fade out and stop a room."},
+    "set_preset": {"name": "Set preset", "description": "Apply a preset."},
+    "set_source_volume": {"name": "Set source volume", "description": "Move one source slider."},
+    "enable_source": {"name": "Enable source", "description": "Enable a source."},
+    "disable_source": {"name": "Disable source", "description": "Disable a source."},
+    "set_master_volume": {"name": "Set master volume", "description": "Move the master slider."},
+    "set_timer": {"name": "Set timer", "description": "Stop after a number of seconds."},
+    "fade_out": {"name": "Fade out", "description": "Fade out and stop."},
+    "skip_track": {"name": "Skip track", "description": "Skip the current playlist item."}
+  }
+}

@@ -1,0 +1,11 @@
+---
+description: SleepScape verification and language
+alwaysApply: true
+---
+
+# SleepScape
+
+- Technical text in the repo is English. UI strings and docs/es stay bilingual or Spanish.
+- A simulator result is not a Cast result and not a Home Assistant OS result.
+- Do not commit secrets or live stream tokens.
+- Do not add SciPy to the add-on image.

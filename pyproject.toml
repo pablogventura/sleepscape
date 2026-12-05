@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sleepscape"
+version = "0.1.0"
+description = "Local soundscapes mixed on the server and streamed to Google Cast through Home Assistant."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+authors = [{name = "SleepScape contributors"}]
+dependencies = [
+  "fastapi==0.165.1",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.16.4",
+  "numpy==2.5.5",
+  "sqlalchemy==2.1.10",
+  "alembic==1.20.1",
+  "httpx==0.29.0",
+  "uvicorn==0.55.0",
+  "python-multipart==0.0.34",
+  "pyyaml==6.0.4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.2.0",
+  "hypothesis==6.170.28",
+  "scipy==1.18.1",
+  "ruff==0.17.6",
+  "mypy==2.4.1",
+  "pytest-cov==7.0.0",
+]
+
+[project.scripts]
+sleepscape = "sleepscape.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["sleepscape_app/backend"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "dsp: acoustic measurements",
+  "integration: API, database and streaming",
+  "contract: schemas between components",
+  "security: isolation and input validation",
+  "e2e: browser flows",
+  "performance: resource measurements",
+  "soak: long-running loops",
+  "chaos: fault injection",
+  "hardware: physical Home Assistant or Cast devices",
+]
+
+[tool.ruff]
+line-length = 160
+target-version = "py313"
+src = ["sleepscape_app/backend", "harness", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"sleepscape_app/backend/sleepscape/catalog/factory.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.14"
+mypy_path = "sleepscape_app/backend"
+packages = ["sleepscape"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = false
+namespace_packages = true

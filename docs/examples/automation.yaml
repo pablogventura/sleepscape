@@ -1,0 +1,7 @@
+alias: Play a room
+description: Start the main room with the rain preset.
+action: sleepscape.play
+data:
+  session_id: session_main
+  destinations:
+    - media_player.parlante

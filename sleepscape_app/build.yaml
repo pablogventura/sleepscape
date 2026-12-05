@@ -1,0 +1,5 @@
+build_from:
+  amd64: python:3.14-slim-bookworm
+  aarch64: python:3.14-slim-bookworm
+args:
+  BUILD_ARCH: ${BUILD_ARCH}

@@ -1,0 +1,29 @@
+name: SleepScape
+version: 0.1.0
+slug: sleepscape
+description: Mix a soundscape on this machine and stream one MP3 to Cast speakers
+arch:
+  - amd64
+  - aarch64
+init: false
+ingress: true
+ingress_port: 8099
+ingress_stream: true
+panel_icon: mdi:weather-night
+homeassistant_api: true
+host_network: false
+privileged: false
+ports:
+  "8098/tcp": 8098
+map:
+  - addon_config:rw
+options:
+  announced_host: ""
+  api_token: ""
+  resume_on_start: false
+  max_device_volume: 0.6
+schema:
+  announced_host: str
+  api_token: password
+  resume_on_start: bool
+  max_device_volume: float

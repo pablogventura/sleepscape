@@ -1,0 +1,9 @@
+- date: 2026-12-04
+  command: .venv/bin/pytest -q --tb=line -m "not e2e and not hardware and not soak"
+  result: PASS
+  count: 47
+  notes:
+    - Ruff and mypy were clean in the same session.
+    - Frontend vitest passed (1 test) and vite build wrote sleepscape_app/frontend/dist.
+    - CAST-001 is the in-process player only.
+    - HARDWARE-001, HAOS-001 and E2E-001 were not run.

@@ -1,0 +1,15 @@
+services:
+  sleepscape:
+    image: sleepscape:local
+    build:
+      context: ./sleepscape_app
+    ports:
+      - "8099:8099"
+      - "8098:8098"
+    volumes:
+      - sleepscape-data:/data
+    environment:
+      SLEEPSCAPE_DEV_OPEN_AUTH: "1"
+      SLEEPSCAPE_USE_SIMULATOR: "1"
+volumes:
+  sleepscape-data:

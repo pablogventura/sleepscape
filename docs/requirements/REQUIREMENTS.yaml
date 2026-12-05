@@ -1,0 +1,21 @@
+- id: DSP-001
+  statement: Colored noise follows the documented spectral exponent within the test tolerance.
+  status: PASS
+- id: STREAM-001
+  statement: A playing session exposes a live audio/mpeg response without Content-Length, and a client can decode PCM from it.
+  status: PASS
+- id: CAST-001
+  statement: The in-process player receives that stream. A physical Cast device is not claimed.
+  status: PASS
+- id: SAFE-001
+  statement: The calibration text cites Hugh 2014 and AAP 2023 and states that dBFS is not dBA.
+  status: PASS
+- id: HARDWARE-001
+  statement: A physical Google Home or Nest plays the announced LAN URL.
+  status: NOT_RUN
+- id: HAOS-001
+  statement: The add-on runs under Home Assistant OS with Ingress.
+  status: NOT_RUN
+- id: E2E-001
+  statement: A browser clicks through the mixer.
+  status: NOT_RUN

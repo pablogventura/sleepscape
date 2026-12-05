@@ -1,0 +1,21 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SleepScape",
+        "description": "Dirección de administración de la máquina que mezcla el audio.",
+        "data": {
+          "host": "Host",
+          "port": "Puerto",
+          "token": "Token de administración"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "SleepScape no respondió en esa dirección."
+    },
+    "abort": {
+      "already_configured": "Ese servidor ya está configurado."
+    }
+  }
+}
