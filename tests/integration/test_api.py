@@ -73,6 +73,8 @@ def test_stream_reaches_virtual_cast_and_gain_does_not_restart_encoder(stack) ->
         json={"sources": [{"source_id": "src_brown", "slider": 0.7, "enabled": True}], "master_slider": 0.8},
     )
     assert mix.status_code == 200
+    assert mix.json()["sources"][0]["source_id"] == "src_brown"
+    assert mix.json()["sources"][0]["slider"] == 0.7
     played = client.post(f"/api/v1/sessions/{session_id}/play", json={"destinations": ["media_player.leonardo"]})
     assert played.status_code == 200, played.text
     body = played.json()
@@ -81,7 +83,13 @@ def test_stream_reaches_virtual_cast_and_gain_does_not_restart_encoder(stack) ->
     assert pid
     device = runtime.fleet.get("media_player.leonardo")
     deadline = time.monotonic() + 8
-    while time.monotonic() < deadline and device.samples < 8000:
+    level = 0.0
+    while time.monotonic() < deadline:
+        pcm = runtime.fleet.recent_pcm("media_player.leonardo")
+        if pcm.size:
+            level = float(np.sqrt(np.mean(np.square(pcm))))
+        if device.samples > 8000 and level > 0.001:
+            break
         time.sleep(0.1)
     assert device.http_status == 200
     assert device.content_type.startswith("audio/mpeg")
@@ -89,7 +97,7 @@ def test_stream_reaches_virtual_cast_and_gain_does_not_restart_encoder(stack) ->
     assert device.samples > 4000
     pcm = runtime.fleet.recent_pcm("media_player.leonardo")
     assert np.isfinite(pcm).all()
-    assert float(np.sqrt(np.mean(pcm * pcm))) > 0.001
+    assert level > 0.001
     changed = client.patch(
         f"/api/v1/sessions/{session_id}/mix",
         json={"sources": [{"source_id": "src_brown", "slider": 0.3, "enabled": True}], "master_slider": 0.8},

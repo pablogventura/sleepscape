@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { flushSync, onMount } from "svelte";
   import "./app.css";
   import { api } from "./lib/api";
   import { fill, messages, type Language } from "./lib/i18n";
@@ -137,13 +137,14 @@
   const shown = $derived.by(() => {
     const needle = query.trim().toLowerCase();
     const matched = sources.filter((source) => named(source).toLowerCase().includes(needle));
+    const chosen = categoryId === "on" && !matched.some((source) => sliderValue(source.id) > 0) ? "all" : categoryId;
     const filtered =
-      categoryId === "on"
+      chosen === "on"
         ? matched.filter((source) => sliderValue(source.id) > 0)
-        : categoryId === "all"
+        : chosen === "all"
           ? matched
-          : matched.filter((source) => source.category_id === categoryId);
-    return filtered.toSorted((left, right) => Number(sliderValue(right.id) > 0) - Number(sliderValue(left.id) > 0));
+          : matched.filter((source) => source.category_id === chosen);
+    return filtered;
   });
 
   function replaceSession(updated: Session): void {
@@ -192,6 +193,23 @@
     queueMix();
   }
 
+  async function refreshSessions(): Promise<void> {
+    try {
+      sessions = await api<Session[]>("sessions");
+    } catch {
+      // Keep the last sentence on screen and try again while the room is changing.
+    }
+  }
+
+  $effect(() => {
+    const state = session?.state;
+    if (state !== "STOPPING" && state !== "STARTING" && state !== "RECONNECTING") return;
+    const timer = setInterval(() => {
+      void refreshSessions();
+    }, 700);
+    return () => clearInterval(timer);
+  });
+
   async function refresh(): Promise<void> {
     const catalog = await api<{ categories: Category[]; sources: Source[]; presets: Preset[] }>("catalog");
     categories = catalog.categories;
@@ -209,8 +227,10 @@
     error = "";
     if (live) {
       busy = "stop";
+      flushSync();
       try {
         replaceSession(await api<Session>(`sessions/${session.id}/stop`, { method: "POST" }));
+        notice = "";
       } catch {
         error = text.stopFailed;
       } finally {
@@ -220,6 +240,7 @@
     }
     busy = "play";
     notice = "";
+    flushSync();
     try {
       replaceSession(
         await api<Session>(`sessions/${session.id}/play`, {
@@ -261,7 +282,7 @@
     if (!session || busy) return;
     busy = "timer";
     error = "";
-    const minutes = Math.max(0, Math.round(timerMinutes));
+    const minutes = Math.max(0, Math.round(Number(timerMinutes) || 0));
     try {
       replaceSession(
         await api<Session>(`sessions/${session.id}/timer`, {
@@ -354,9 +375,16 @@
   }
 
   async function loadDiagnostics(): Promise<void> {
-    showDiagnostics = !showDiagnostics;
-    if (!showDiagnostics) return;
-    diagnostics = JSON.stringify(await api("diagnostics"), null, 2);
+    if (showDiagnostics) {
+      showDiagnostics = false;
+      return;
+    }
+    try {
+      diagnostics = JSON.stringify(await api("diagnostics"), null, 2);
+      showDiagnostics = true;
+    } catch {
+      error = text.requestFailed;
+    }
   }
 
   onMount(async () => {
@@ -391,14 +419,13 @@
   <main>
     {#if !ready}
       <p class="status">{text.loading}</p>
-    {:else if error}
-      <p class="danger" role="alert">{error}</p>
-    {/if}
-    {#if notice}<p class="notice" role="status">{notice}</p>{/if}
+    {:else}
+      {#if error}<p class="danger" role="alert">{error}</p>{/if}
+      {#if notice}<p class="notice" role="status">{notice}</p>{/if}
 
     {#if view === "mixer" && session}
       <h1>{session.name}</h1>
-      <p class="status" role="status" aria-live="polite">{statusLine()}</p>
+      <p class="status" class:waiting={busy === "play" || busy === "stop"} role="status" aria-live="polite">{statusLine()}</p>
 
       <section class="panel">
         <div class="speaker-row">
@@ -412,7 +439,7 @@
               {/each}
             </select>
           </label>
-          <button class="primary play" onclick={togglePlayback} disabled={Boolean(busy)} aria-busy={busy === "play" || busy === "stop"}>
+          <button class="primary play" class:waiting={busy === "play" || busy === "stop"} onclick={togglePlayback} disabled={Boolean(busy) || session.state === "STOPPING"} aria-busy={busy === "play" || busy === "stop"}>
             {playLabel()}
           </button>
         </div>
@@ -446,7 +473,7 @@
             <input type="number" min="0" max="240" bind:value={timerMinutes} aria-label={text.minutes} />
           </label>
           <button onclick={applyTimer} disabled={Boolean(busy)}>
-            {timerMinutes <= 0 ? text.timerClear : fill(text.timerButton, { n: Math.max(0, Math.round(timerMinutes)) })}
+            {Number(timerMinutes) <= 0 ? text.timerClear : fill(text.timerButton, { n: Math.max(0, Math.round(Number(timerMinutes) || 0)) })}
           </button>
         </div>
         {#if session.timer_remaining_seconds}
@@ -549,6 +576,7 @@
       <p>{text.aboutLead}</p>
       <p>{text.aboutBody}</p>
       <p class="muted">{text.aboutLocal}</p>
+    {/if}
     {/if}
   </main>
 </div>

@@ -47,6 +47,12 @@ button:disabled {
   cursor: wait;
 }
 
+button.play:disabled,
+button.play.waiting {
+  opacity: 1;
+  cursor: progress;
+}
+
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
@@ -94,6 +100,8 @@ h2 {
   margin: 0 0 1.4rem;
   max-width: 36rem;
 }
+
+.status.waiting { color: var(--sand); }
 
 .panel {
   background: var(--raised);
