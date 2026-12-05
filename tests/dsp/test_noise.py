@@ -165,16 +165,75 @@ def test_recipes_stay_finite() -> None:
             {"type": "droplets", "rate_hz": 4.0, "gain": 0.2},
             {"type": "breath", "period_s": 3.5, "gain": 0.3},
             {"type": "chirps", "rate_hz": 1.0, "gain": 0.15},
-            {"type": "ticks", "rate_hz": 1.0, "gain": 0.1},
+            {"type": "ticks", "timbre": "impact", "rate_hz": 1.0, "gain": 0.1, "freq": 120},
             {"type": "heartbeat", "bpm": 60, "gain": 0.2},
             {"type": "melody", "program": "lullaby", "gain": 0.15},
             {"type": "tone", "frequency": 110.0, "gain": 0.05},
-        ]
+            {"type": "surf", "gain": 0.2, "period_min": 5.0, "period_max": 7.0, "break_gain": 0.2},
+        ],
+        "space": {"mix": 0.2, "size": 0.4},
     }
     renderer = build_layers(recipe, seed=5)
     audio = np.concatenate([renderer.render(1024) for _ in range(40)])
     assert audio.shape[1] == 2
     assert np.isfinite(audio).all()
+    assert float(np.max(np.abs(audio))) < 1.5
+
+
+def _split_matches(recipe: dict, seed: int, frames: int, block: int) -> None:
+    whole = build_layers(recipe, seed=seed).render(frames)
+    pieces = build_layers(recipe, seed=seed)
+    parts = [pieces.render(block) for _ in range(frames // block)]
+    assert np.allclose(whole, np.concatenate(parts), atol=1e-5)
+
+
+@pytest.mark.parametrize(
+    "recipe",
+    [
+        {"layers": [{"type": "droplets", "rate_hz": 6.0, "gain": 0.2, "brightness": 0.9, "decay_ms": 40}]},
+        {"layers": [{"type": "droplets", "rate_hz": 0.4, "gain": 0.3, "brightness": 0.08, "decay_ms": 500}]},
+        {"layers": [{"type": "chirps", "rate_hz": 1.5, "gain": 0.2, "f_start": 1800, "f_end": 4200}]},
+        {"layers": [{"type": "ticks", "timbre": "click", "rate_hz": 2.0, "freq": 2000, "gain": 0.2, "decay_ms": 12}]},
+        {"layers": [{"type": "ticks", "timbre": "pulse", "rate_hz": 1.0, "freq": 4000, "gain": 0.15, "pulses": 5, "pulse_hz": 30}]},
+        {"layers": [{"type": "ticks", "timbre": "croak", "rate_hz": 0.8, "freq": 240, "gain": 0.2}]},
+        {"layers": [{"type": "heartbeat", "bpm": 72, "gain": 0.3}]},
+        {"layers": [{"type": "surf", "gain": 0.35, "period_min": 4.0, "period_max": 6.0, "break_gain": 0.3}]},
+        {"layers": [{"type": "breath", "period_s": 2.5, "gain": 0.35}]},
+        {"layers": [{"type": "melody", "program": "piano", "gain": 0.2}]},
+        {"layers": [{"type": "noise", "color": "pink", "gain": 0.25, "lfo_hz": 0.12, "lfo_depth": 0.6}], "space": {"mix": 0.3, "size": 0.55}},
+        {"layers": [{"type": "noise", "color": "pink", "gain": 0.25, "lfo_hz": 12.0, "lfo_depth": 0.4}]},
+    ],
+)
+@pytest.mark.parametrize("block", [300, 1024])
+def test_layers_match_across_block_sizes(recipe: dict, block: int) -> None:
+    frames = block * 8
+    _split_matches(recipe, seed=9, frames=frames, block=block)
+
+
+def test_piano_has_a_second_harmonic() -> None:
+    renderer = build_layers({"layers": [{"type": "melody", "program": "piano", "gain": 0.8}]}, seed=1)
+    audio = renderer.render(SAMPLE_RATE)
+    window = audio[:, 0] * np.hanning(SAMPLE_RATE)
+    spectrum = np.abs(np.fft.rfft(window))
+    freqs = np.fft.rfftfreq(SAMPLE_RATE, 1.0 / SAMPLE_RATE)
+    fundamental = float(spectrum[np.argmin(np.abs(freqs - 261.63))])
+    harmonic = float(spectrum[np.argmin(np.abs(freqs - 523.25))])
+    assert harmonic > fundamental * 0.05
+
+
+def test_fast_lfo_stays_periodic() -> None:
+    renderer = build_layers(
+        {"layers": [{"type": "noise", "color": "pink", "gain": 0.5, "lfo_hz": 12.0, "lfo_depth": 0.9}]},
+        seed=2,
+    )
+    audio = renderer.render(SAMPLE_RATE * 2)
+    kernel = np.ones(180) / 180.0
+    envelope = np.sqrt(np.convolve(audio[:, 0] ** 2, kernel, mode="same"))
+    spectrum = np.abs(np.fft.rfft(envelope * np.hanning(envelope.size)))
+    freqs = np.fft.rfftfreq(envelope.size, 1.0 / SAMPLE_RATE)
+    near = spectrum[(freqs > 9.0) & (freqs < 15.0)].max()
+    slow = spectrum[(freqs > 1.0) & (freqs < 4.0)].max()
+    assert near > slow
 
 
 def test_nan_is_removed() -> None:

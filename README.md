@@ -40,6 +40,6 @@ python -m harness doctor
 
 ## Audio
 
-The slider follows `slider ** 2.5`. Zero is silence. The limiter ceiling is -3 dBFS. Grey noise is white noise times the inverse of IEC 61672-1 A-weighting, normalized at 1 kHz. It is not an ISO 226 equal-loudness contour. Factory scenes are procedural. They are not recordings of real places.
+The slider follows `slider ** 2.5`. Zero is silence. The limiter ceiling is -3 dBFS. Grey noise is white noise times the inverse of IEC 61672-1 A-weighting, normalized at 1 kHz. It is not an ISO 226 equal-loudness contour. Factory scenes are procedural. They are not recordings of real places. Weather beds drift, impacts ring, and some scenes add a short synthesized room.
 
 dBFS is not dBA. Nothing in this program measures the sound pressure at a crib. Read the calibration text in the app before using a speaker near a baby.
