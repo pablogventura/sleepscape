@@ -1,6 +1,6 @@
 # Uso
 
-SleepScape mezcla el paisaje en la computadora que lo ejecuta y envía un solo MP3 al parlante. Podés cerrar el navegador y el audio sigue.
+SleepScape mezcla el paisaje en la computadora que lo ejecuta y envía un solo MP3 al parlante. Podés cerrar el navegador y el audio sigue. Cada fuente reproduce un loop ya armado. Algunas son grabaciones de otras personas y el crédito está en la descripción de la fuente. El resto lo generó SleepScape.
 
 1. Elegí la habitación y el dispositivo. Un dispositivo "simulado" no es un Google Home real.
 2. Subí los deslizadores. En cero, esa fuente queda en silencio. La curva es `deslizador ** 2.5`, así que los valores bajos bajan más de lo que parece.

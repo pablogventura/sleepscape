@@ -1,6 +1,6 @@
 # SleepScape
 
-SleepScape mixes colored noise and procedural scenes on the machine that runs it, encodes one MP3, and can hand that live URL to a Google Cast speaker through Home Assistant.
+SleepScape mixes bundled sound loops on the machine that runs it, encodes one MP3, and can hand that live URL to a Google Cast speaker through Home Assistant.
 
 Closing the browser does not stop playback. The mixer, the encoder and the HTTP stream live in this process.
 
@@ -40,6 +40,6 @@ python -m harness doctor
 
 ## Audio
 
-The slider follows `slider ** 2.5`. Zero is silence. The limiter ceiling is -3 dBFS. Grey noise is white noise times the inverse of IEC 61672-1 A-weighting, normalized at 1 kHz. It is not an ISO 226 equal-loudness contour. Factory scenes are procedural. They are not recordings of real places. Weather beds drift, impacts ring, and some scenes add a short synthesized room.
+The slider follows `slider ** 2.5`. Zero is silence. The limiter ceiling is -3 dBFS. Factory sounds play bundled loops. Some loops are third-party recordings listed in `docs/ATTRIBUTIONS.md`. The rest were rendered from SleepScape's generator: grey noise is white noise times the inverse of IEC 61672-1 A-weighting, normalized at 1 kHz, and is not an ISO 226 equal-loudness contour. Those generated scenes are not recordings of real places.
 
 dBFS is not dBA. Nothing in this program measures the sound pressure at a crib. Read the calibration text in the app before using a speaker near a baby.

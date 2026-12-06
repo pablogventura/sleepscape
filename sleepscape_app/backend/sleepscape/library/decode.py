@@ -25,8 +25,30 @@ def file_sha256(path: Path, chunk: int = 1024 * 1024) -> str:
     return digest.hexdigest()
 
 
+def read_s16_stereo(path: Path, sample_rate: int = SAMPLE_RATE) -> np.ndarray | None:
+    """Read a 16-bit stereo WAV that is already at the engine rate. Other files return None."""
+    if path.suffix.lower() != ".wav":
+        return None
+    try:
+        with wave.open(str(path), "rb") as handle:
+            if handle.getnchannels() != CHANNELS or handle.getsampwidth() != 2 or handle.getframerate() != sample_rate:
+                return None
+            raw = handle.readframes(handle.getnframes())
+    except (wave.Error, EOFError, OSError):
+        return None
+    audio = np.frombuffer(raw, dtype="<i2")
+    if audio.size < 2 or audio.size % 2:
+        return None
+    scaled = audio.reshape(-1, 2).astype(np.float32)
+    scaled *= np.float32(1.0 / 32768.0)
+    return scaled
+
+
 def decode_to_stereo(path: Path, sample_rate: int = SAMPLE_RATE, timeout: float = 60.0) -> np.ndarray:
     """Return float32 stereo PCM at the engine sample rate."""
+    native = read_s16_stereo(path, sample_rate)
+    if native is not None:
+        return native
     command = [
         "ffmpeg",
         "-hide_banner",

@@ -49,7 +49,9 @@ def test_factory_catalog_is_ready(stack) -> None:
     sources = catalog.json()["sources"]
     names = {item["name"] for item in sources}
     assert "Ruido marrón" in names
-    assert "Lluvia suave" in names
+    assert "Lluvia" in names
+    assert "Barco" in names
+    assert "Ciudad" in names
     assert "Piano suave" in names
     assert len(sources) >= 50
     grey = next(item for item in sources if item["id"] == "src_grey")
@@ -62,7 +64,11 @@ def test_factory_catalog_is_ready(stack) -> None:
     assert "dBFS no es dBA" in calibration.json()["points"][0]
     attributions = client.get("/api/v1/attributions")
     assert attributions.status_code == 200
-    assert any(item["sha256"] for item in attributions.json())
+    credits = attributions.json()
+    assert any(item["sha256"] for item in credits)
+    birds = next(item for item in credits if item["source_id"] == "src_birds")
+    assert birds["author"] == "kvgarlic"
+    assert birds["license"] == "CC0"
 
 
 def test_stream_reaches_virtual_cast_and_gain_does_not_restart_encoder(stack) -> None:

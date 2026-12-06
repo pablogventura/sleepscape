@@ -1,6 +1,7 @@
-"""Declarative factory catalog. Every entry is procedural and redistributable."""
+"""Declarative factory catalog. Playback uses a bundled loop when one exists."""
 
 from sleepscape.audio.constants import gain_to_slider
+from sleepscape.catalog.third_party import license_id_for, ui_credit
 
 
 def _noise(color: str, gain: float = 0.55, lfo_hz: float = 0.0, lfo_depth: float = 0.0) -> dict:
@@ -75,6 +76,9 @@ def _src(
     if space is not None:
         recipe = dict(recipe)
         recipe["space"] = {"mix": space[0], "size": space[1]}
+    credit = ui_credit(source_id)
+    if credit is not None:
+        description, description_en = credit
     return {
         "id": source_id,
         "category_id": category_id,
@@ -87,6 +91,7 @@ def _src(
         "origin": "factory",
         "recipe": recipe,
         "sort_order": sort_order,
+        "license_id": license_id_for(source_id),
     }
 
 
@@ -100,7 +105,7 @@ def factory_sources() -> list[dict]:
         _src("src_grey", "cat_noise", "Ruido gris", "Grey noise", "waveform", GREY_NOTE, GREY_NOTE, _noise("grey", 0.4), 6),
     ]
     water = [
-        _src("src_rain_soft", "cat_water", "Lluvia suave", "Soft rain", "weather-rainy", "Lluvia ligera con gotas espaciadas.", "Light rain with sparse drops.", _rain(1.5, 0.22), 1),
+        _src("src_rain_soft", "cat_water", "Lluvia", "Rain", "weather-rainy", "Lluvia ligera con gotas espaciadas.", "Light rain with sparse drops.", _rain(1.5, 0.22), 1),
         _src("src_rain_heavy", "cat_water", "Lluvia intensa", "Heavy rain", "weather-pouring", "Lluvia densa.", "Dense rain.", _rain(8.0, 0.4), 2),
         _src("src_rain_window", "cat_water", "Lluvia sobre una ventana", "Rain on a window", "window-closed", "Gotas más brillantes sobre un fondo grave.", "Brighter drops over a low bed.", _rain(3.0, 0.18, "brown", 1.0), 3, space=(0.12, 0.18)),
         _src("src_rain_roof", "cat_water", "Lluvia sobre un techo", "Rain on a roof", "home-roof", "Gotas secas y un rumor grave.", "Dry drops and a low rumble.", _rain(5.0, 0.3, "brown", 0.7), 4, space=(0.16, 0.28)),
@@ -108,13 +113,13 @@ def factory_sources() -> list[dict]:
         _src("src_brook", "cat_water", "Arroyo", "Brook", "waves", "Flujo agudo y burbujeo.", "Bright flow and bubbles.", _rain(6.0, 0.2, "pink", 0.95), 6),
         _src("src_river", "cat_water", "Río", "River", "waves", "Caudal más grave.", "A lower, wider flow.", _rain(4.0, 0.38, "brown", 0.4), 7),
         _src("src_waterfall", "cat_water", "Cascada", "Waterfall", "waves", "Ruido amplio y constante.", "Broad steady noise.", _noise("pink", 0.5, 0.05, 0.15), 8),
-        _src("src_waves", "cat_water", "Olas suaves", "Soft waves", "waves", "La ola crece, rompe y se retira.", "The wave rises, breaks and recedes.", _surf(0.42, 7.0, 12.0, 0.22), 9, space=(0.16, 0.5)),
+        _src("src_waves", "cat_water", "Olas", "Waves", "waves", "La ola crece, rompe y se retira.", "The wave rises, breaks and recedes.", _surf(0.42, 7.0, 12.0, 0.22), 9, space=(0.16, 0.5)),
         _src("src_rough_sea", "cat_water", "Mar agitado", "Rough sea", "waves", "Olas más cortas y con más rompiente.", "Shorter waves and a harder break.", _surf(0.5, 5.0, 8.0, 0.4), 10, space=(0.2, 0.62)),
     ]
     weather = [
-        _src("src_wind_soft", "cat_weather", "Viento suave", "Soft wind", "weather-windy", "Soplo lento.", "A slow gust.", _noise("pink", 0.3, 0.05, 0.45), 1),
+        _src("src_wind_soft", "cat_weather", "Viento", "Wind", "weather-windy", "Soplo lento.", "A slow gust.", _noise("pink", 0.3, 0.05, 0.45), 1),
         _src("src_wind_strong", "cat_weather", "Viento intenso", "Strong wind", "weather-windy", "Ráfagas marcadas.", "Stronger gusts.", _noise("white", 0.28, 0.15, 0.7), 2),
-        _src("src_storm_far", "cat_weather", "Tormenta lejana", "Distant storm", "weather-lightning", "Viento grave y truenos espaciados.", "Low wind and sparse thunder.", {"layers": [{"type": "noise", "color": "brown", "gain": 0.3, "lfo_hz": 0.04, "lfo_depth": 0.4}, {"type": "droplets", "rate_hz": 0.08, "gain": 0.45, "decay_ms": 700, "brightness": 0.1}]}, 3, space=(0.34, 0.85)),
+        _src("src_storm_far", "cat_weather", "Tormenta", "Storm", "weather-lightning", "Viento grave y truenos espaciados.", "Low wind and sparse thunder.", {"layers": [{"type": "noise", "color": "brown", "gain": 0.3, "lfo_hz": 0.04, "lfo_depth": 0.4}, {"type": "droplets", "rate_hz": 0.08, "gain": 0.45, "decay_ms": 700, "brightness": 0.1}]}, 3, space=(0.34, 0.85)),
         _src("src_storm_rain", "cat_weather", "Tormenta con lluvia", "Storm with rain", "weather-lightning-rainy", "Lluvia, viento y truenos.", "Rain, wind and thunder.", {"layers": [{"type": "noise", "color": "pink", "gain": 0.28, "lfo_hz": 0.1, "lfo_depth": 0.35}, {"type": "droplets", "rate_hz": 7.0, "gain": 0.28, "decay_ms": 40}, {"type": "droplets", "rate_hz": 0.05, "gain": 0.4, "decay_ms": 900, "brightness": 0.05}]}, 4, space=(0.3, 0.8)),
         _src("src_leaves", "cat_weather", "Hojas movidas por el viento", "Leaves in the wind", "leaf", "Crujido irregular.", "Irregular rustle.", _noise("white", 0.18, 0.3, 0.8), 5),
     ]
@@ -142,6 +147,7 @@ def factory_sources() -> list[dict]:
         _src("src_car", "cat_transport", "Interior de automóvil", "Car interior", "car", "Rodadura grave.", "Low road noise.", _noise("brown", 0.3, 0.15, 0.2), 3),
         _src("src_engine_far", "cat_transport", "Motor lejano", "Distant engine", "engine", "Un tono bajo lejano.", "A distant low tone.", {"layers": [{"type": "noise", "color": "brown", "gain": 0.12}, {"type": "tone", "frequency": 42, "gain": 0.05}]}, 4),
         _src("src_night_carriage", "cat_transport", "Vagón nocturno", "Night carriage", "train-variant", "Tren más suave.", "A softer train.", {"layers": [{"type": "noise", "color": "brown", "gain": 0.18}, {"type": "ticks", "timbre": "impact", "rate_hz": 1.4, "freq": 70, "gain": 0.1, "decay_ms": 90}]}, 5, space=(0.26, 0.42)),
+        _src("src_boat", "cat_transport", "Barco", "Boat", "ferry", "Motor de un barco.", "A boat engine.", _noise("brown", 0.28, 0.08, 0.2), 6),
     ]
     human = [
         _src("src_breath_calm", "cat_human", "Respiración tranquila", "Calm breathing", "weather-windy", "Ciclo lento. No es una grabación de una persona.", "A slow cycle. This is not a recording of a person.", {"layers": [{"type": "breath", "period_s": 5.2, "gain": 0.45, "color": "pink"}]}, 1),
@@ -156,6 +162,7 @@ def factory_sources() -> list[dict]:
         _src("src_cafe", "cat_places", "Cafetería", "Cafe", "coffee", "Murmullo y vajilla.", "Murmur and crockery.", {"layers": [{"type": "noise", "color": "pink", "gain": 0.16, "lfo_hz": 0.4, "lfo_depth": 0.35}, {"type": "droplets", "rate_hz": 0.4, "gain": 0.16, "decay_ms": 30, "brightness": 1.0}]}, 2, space=(0.3, 0.55)),
         _src("src_house", "cat_places", "Interior de una casa", "House interior", "home", "Ambiente doméstico bajo.", "A low domestic room tone.", _noise("brown", 0.1, 0.05, 0.2), 3),
         _src("src_quiet_room", "cat_places", "Habitación silenciosa", "Quiet room", "bed", "Casi silencio, con un tono de sala muy bajo.", "Near silence, with a very low room tone.", _noise("brown", 0.04), 4),
+        _src("src_city", "cat_places", "Ciudad", "City", "city", "Calle con tráfico lejano.", "A street with distant traffic.", _noise("pink", 0.16, 0.12, 0.25), 5),
     ]
     music = [
         _src("src_piano", "cat_music", "Piano suave", "Soft piano", "piano", "Notas pentatónicas con armónicos. No es una grabación.", "Generated pentatonic notes with harmonics. Not a recording.", {"layers": [{"type": "melody", "program": "piano", "gain": 0.22}]}, 1, space=(0.22, 0.36)),
@@ -172,9 +179,9 @@ def _gain(source_id: str, linear: float) -> dict:
 
 def factory_presets() -> list[dict]:
     return [
-        {"id": "preset_sleep", "name": "Dormir", "name_en": "Sleep", "icon": "moon-waning-crescent", "description": "Marrón, lluvia suave y respiración.", "description_en": "Brown noise, soft rain and breathing.", "master_gain": 0.15, "sources": [_gain("src_brown", 0.20), _gain("src_rain_soft", 0.12), _gain("src_breath_calm", 0.08)]},
+        {"id": "preset_sleep", "name": "Dormir", "name_en": "Sleep", "icon": "moon-waning-crescent", "description": "Marrón, lluvia y respiración.", "description_en": "Brown noise, rain and breathing.", "master_gain": 0.15, "sources": [_gain("src_brown", 0.20), _gain("src_rain_soft", 0.12), _gain("src_breath_calm", 0.08)]},
         {"id": "preset_nap", "name": "Siesta", "name_en": "Nap", "icon": "white-balance-sunny", "description": "Rosa y ventilador.", "description_en": "Pink noise and a fan.", "master_gain": 0.16, "sources": [_gain("src_pink", 0.18), _gain("src_fan", 0.12)]},
-        {"id": "preset_rain_night", "name": "Noche de lluvia", "name_en": "Rainy night", "icon": "weather-rainy", "description": "Lluvia y tormenta lejana.", "description_en": "Rain and a distant storm.", "master_gain": 0.16, "sources": [_gain("src_rain_heavy", 0.16), _gain("src_storm_far", 0.08)]},
+        {"id": "preset_rain_night", "name": "Noche de lluvia", "name_en": "Rainy night", "icon": "weather-rainy", "description": "Lluvia intensa y tormenta.", "description_en": "Heavy rain and a storm.", "master_gain": 0.16, "sources": [_gain("src_rain_heavy", 0.16), _gain("src_storm_far", 0.08)]},
         {"id": "preset_night_forest", "name": "Bosque nocturno", "name_en": "Night forest", "icon": "tree", "description": "Bosque de noche.", "description_en": "A night forest.", "master_gain": 0.15, "sources": [_gain("src_night_forest", 0.22)]},
         {"id": "preset_fan", "name": "Ventilador", "name_en": "Fan", "icon": "fan", "description": "Solo el ventilador.", "description_en": "Fan only.", "master_gain": 0.18, "sources": [_gain("src_fan", 0.25)]},
         {"id": "preset_train", "name": "Viaje en tren", "name_en": "Train ride", "icon": "train", "description": "Vagón nocturno.", "description_en": "A night carriage.", "master_gain": 0.16, "sources": [_gain("src_night_carriage", 0.22)]},
@@ -189,7 +196,7 @@ PROCEDURAL_LICENSE = {
     "id": "lic_procedural",
     "name": "SleepScape procedural generator",
     "author": "SleepScape contributors",
-    "origin": "Generated inside SleepScape. No third-party recording is included.",
+    "origin": "Generated inside SleepScape and stored as a loop. This scene is not a third-party recording.",
     "url": "",
     "license": "Apache-2.0",
     "attribution_required": False,

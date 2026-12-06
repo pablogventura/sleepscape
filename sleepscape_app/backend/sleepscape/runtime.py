@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sleepscape.audio.constants import SAMPLE_RATE, gain_to_slider
 from sleepscape.audio.layers import Tone, build_layers
 from sleepscape.audio.mixer import MixerChannel
+from sleepscape.catalog.clips import BUNDLED_CROSSFADE_SECONDS, bundled_clip
 from sleepscape.catalog.cycles import find_cycle
 from sleepscape.catalog.seed import seed_factory
 from sleepscape.homeassistant.client import HomeAssistantClient, clamped_device_volume
@@ -949,6 +950,14 @@ class Runtime:
                 if recipe.get("generator") == "test_tone" or config.get("generator") == "test_tone":
                     spec = recipe if recipe.get("generator") == "test_tone" else config
                     return Tone(float(spec.get("frequency", 440.0)), amplitude=float(spec.get("gain", 0.2)))
+                path = bundled_clip(source.id)
+                if path is not None:
+                    try:
+                        audio = self._cached_pcm(f"bundle:{source.id}", path)
+                    except DecodeError:
+                        audio = None
+                    if audio is not None and audio.shape[0] > 0:
+                        return LoopPlayer(Clip(source.id, audio), BUNDLED_CROSSFADE_SECONDS)
                 seed = int(hashlib.sha256(source.id.encode()).hexdigest()[:8], 16)
                 return build_layers(recipe if "layers" in recipe else {"layers": []}, seed=seed)
             if source.type == "recording":

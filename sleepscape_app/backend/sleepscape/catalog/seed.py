@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from sleepscape.catalog.factory import PROCEDURAL_LICENSE, factory_categories, factory_presets, factory_sources
+from sleepscape.catalog.third_party import license_records
 from sleepscape.persistence.models import (
     CatalogPackage,
     Category,
@@ -23,9 +24,14 @@ def _sha(payload: dict) -> str:
 
 
 def seed_factory(session: Session, reset: bool = False) -> None:
-    license_row = session.get(LicenseRecord, PROCEDURAL_LICENSE["id"])
-    if license_row is None:
-        session.add(LicenseRecord(**PROCEDURAL_LICENSE))
+    for item in [PROCEDURAL_LICENSE, *license_records()]:
+        license_row = session.get(LicenseRecord, item["id"])
+        if license_row is None:
+            session.add(LicenseRecord(**item))
+        else:
+            for key, value in item.items():
+                if key != "id":
+                    setattr(license_row, key, value)
     for item in factory_categories():
         row = session.get(Category, item["id"])
         if row is None:
@@ -50,7 +56,7 @@ def seed_factory(session: Session, reset: bool = False) -> None:
             factory_key=item["id"],
             config={"recipe": recipe},
             sort_order=item["sort_order"],
-            license_id=PROCEDURAL_LICENSE["id"],
+            license_id=item["license_id"],
             content_sha256=_sha(recipe),
         )
         if source_row is None:
